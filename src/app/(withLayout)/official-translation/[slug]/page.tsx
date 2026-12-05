@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DOC_HUB, DOC_LANDINGS, DOC_LANDINGS_BASE_PATH, DOC_LANDING_TRUST_POINTS, docLandingPath } from "@/config/docLandings";
-import { BreadcrumbItem, ORGANIZATION_ID, absoluteUrl, buildBreadcrumbList, buildFaqPage, buildMetadata } from "@/config/site";
+import { BreadcrumbItem, ORGANIZATION_ID, absoluteUrl, buildBreadcrumbList, buildFaqPage, buildMetadata, softLaunchRobots } from "@/config/site";
 import { getBuildableDocSlugs, getLiveDocLandings, isDocHubRenderable, resolveDocLanding } from "@/server/docLandings";
 import TabanButton from "@/app/_components/common/tabanButton/tabanButton";
 import Breadcrumb from "@/app/_components/breadcrumb/breadcrumb";
@@ -42,7 +42,7 @@ function groupSections(sections: DocLandingSection[]): SectionGroup[] {
 
 // مسیر عمومی فارسی است (/ترجمه-رسمی/<اسلاگ>) و با rewrite به این روت لاتین می‌رسد چون Next 14 پوشه‌ی
 // غیرلاتین را match نمی‌کند. اسلاگ ممکن است انکدشده برسد، پس به‌جای dynamicParams=false، اسلاگ ناشناخته
-// یا مدرکی که در سامانه نیست در resolveDocLanding به notFound می‌رسد. وجود مدرک هر ساعت بازبینی می‌شود.
+// یا پیش‌نویسِ سایت ایندکس‌پذیر در resolveDocLanding به notFound می‌رسد. مدارک سامانه (برای ویجت قیمت) هر ساعت بازخوانی می‌شوند.
 export const revalidate = 3600;
 
 export function generateStaticParams() {
@@ -53,12 +53,13 @@ export async function generateMetadata({ params }: DocLandingPageProps): Promise
 	const landing = await resolveDocLanding(params.slug);
 	if (!landing) return { title: "صفحه یافت نشد", robots: { index: false, follow: false } };
 
+	const path = docLandingPath(landing.slug);
 	return buildMetadata({
 		title: landing.seoTitle,
 		absoluteTitle: true,
 		description: landing.metaDescription,
-		path: docLandingPath(landing.slug),
-		robots: landing.isPreview ? { index: false, follow: false } : undefined,
+		path,
+		robots: landing.isPreview ? { index: false, follow: false } : softLaunchRobots(path),
 	});
 }
 
@@ -103,6 +104,11 @@ export default async function DocLandingPage({ params }: DocLandingPageProps) {
 		areaServed: "IR",
 	};
 
+	const liveLandingPaths = new Set(liveLandings.map((item) => docLandingPath(item.slug)));
+	// لینک درون‌متنی به صفحه‌ی مدرکی که هنوز منتشر نشده، در صفحه‌ی منتشرشده متن ساده می‌ماند تا به پیش‌نویس یا ۴۰۴ نرسد
+	const isInternalLinkLive = (href: string) =>
+		landing.isPreview || !href.startsWith(`${DOC_LANDINGS_BASE_PATH}/`) || liveLandingPaths.has(href.split("#")[0]);
+
 	const livePrice = <LivePrice translationItemId={landing.translationItemId} items={landing.items} documentName={landing.name} sourcePage={path} />;
 
 	const renderPhoto = (section: DocLandingSection) =>
@@ -110,7 +116,7 @@ export default async function DocLandingPage({ params }: DocLandingPageProps) {
 
 	const renderBody = (section: DocLandingSection) => (
 		<>
-			{section.body ? renderRichText(section.body) : landing.isPreview && draftPlaceholder}
+			{section.body ? renderRichText(section.body, isInternalLinkLive) : landing.isPreview && draftPlaceholder}
 			{section.widget === "price" && livePrice}
 			{section.widget === "sample" &&
 				!section.photo?.ready &&
@@ -161,7 +167,7 @@ export default async function DocLandingPage({ params }: DocLandingPageProps) {
 						</span>
 						<h1 className="peyda text-white text-[42px] max-xl:text-[36px] max-lg:text-[28px] font-extrabold leading-[1.35]">{landing.h1}</h1>
 						<div className="text-white/70 leading-8 max-w-2xl [&_a]:text-secondary [&_a]:underline">
-							{landing.intro ? renderRichText(landing.intro) : landing.isPreview && draftPlaceholder}
+							{landing.intro ? renderRichText(landing.intro, isInternalLinkLive) : landing.isPreview && draftPlaceholder}
 						</div>
 						<div className="flex items-center gap-3 flex-wrap pt-1">
 							<TabanButton

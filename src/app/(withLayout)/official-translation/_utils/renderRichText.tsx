@@ -4,7 +4,9 @@ import Link from "next/link";
 const INLINE_PATTERN = /\*\*([^*]+)\*\*|\[([^\]]+)\]\(([^)\s]+)\)/g;
 const ORDERED_ITEM = /^[0-9۰-۹]+[.)]\s+/;
 
-function renderInline(text: string, keyPrefix: string): ReactNode[] {
+type InternalLinkFilter = (href: string) => boolean;
+
+function renderInline(text: string, keyPrefix: string, isInternalLinkLive?: InternalLinkFilter): ReactNode[] {
 	const nodes: ReactNode[] = [];
 	let lastIndex = 0;
 	let match: RegExpExecArray | null;
@@ -14,6 +16,8 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
 		const key = `${keyPrefix}-${match.index}`;
 		if (match[1]) {
 			nodes.push(<strong key={key}>{match[1]}</strong>);
+		} else if (match[3].startsWith("/") && isInternalLinkLive && !isInternalLinkLive(match[3])) {
+			nodes.push(match[2]);
 		} else if (match[3].startsWith("/")) {
 			nodes.push(
 				<Link key={key} href={match[3]}>
@@ -36,8 +40,9 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
 /**
  * متن سبک محتوای صفحات مدرک به HTML معنایی: پاراگراف با خط خالی، فهرست با «- » یا «۱. »،
  * **پررنگ** و [لینک](/مسیر). لینک‌های داخلی با next/link و خارجی با noopener ساخته می‌شوند.
+ * لینک داخلی‌ای که isInternalLinkLive ردش کند (مثلاً صفحه‌ی هنوز منتشرنشده) فقط متن می‌ماند.
  */
-export function renderRichText(body: string): ReactNode[] {
+export function renderRichText(body: string, isInternalLinkLive?: InternalLinkFilter): ReactNode[] {
 	return body
 		.trim()
 		.split(/\n\s*\n/)
@@ -48,7 +53,7 @@ export function renderRichText(body: string): ReactNode[] {
 				return (
 					<ul key={key}>
 						{lines.map((line, i) => (
-							<li key={i}>{renderInline(line.slice(2), `${key}-${i}`)}</li>
+							<li key={i}>{renderInline(line.slice(2), `${key}-${i}`, isInternalLinkLive)}</li>
 						))}
 					</ul>
 				);
@@ -57,11 +62,11 @@ export function renderRichText(body: string): ReactNode[] {
 				return (
 					<ol key={key}>
 						{lines.map((line, i) => (
-							<li key={i}>{renderInline(line.replace(ORDERED_ITEM, ""), `${key}-${i}`)}</li>
+							<li key={i}>{renderInline(line.replace(ORDERED_ITEM, ""), `${key}-${i}`, isInternalLinkLive)}</li>
 						))}
 					</ol>
 				);
 			}
-			return <p key={key}>{renderInline(lines.join(" "), key)}</p>;
+			return <p key={key}>{renderInline(lines.join(" "), key, isInternalLinkLive)}</p>;
 		});
 }

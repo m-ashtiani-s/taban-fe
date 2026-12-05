@@ -65,10 +65,6 @@ function normalizeDocSlug(raw: string): string {
 	return slug.normalize("NFC").replace(/ي/g, "ی").replace(/ك/g, "ک").trim();
 }
 
-function isLinkable(landing: DocLanding): boolean {
-	return !!landing.documentType || !!landing.categoryTitle;
-}
-
 /** مدارک سامانه‌ای که صفحه به آن‌ها وصل است؛ با سامانه‌ی در دسترس نبودن، آرایه‌ی خالی */
 function findItems(landing: DocLanding, active: ActiveTranslationItem[] | null): DocLandingItem[] {
 	if (!active) return [];
@@ -94,12 +90,15 @@ function toResolved(landing: DocLanding, items: DocLandingItem[], isPreview: boo
 	};
 }
 
-/** اسلاگ‌هایی که در بیلد ساخته می‌شوند؛ شرط وجود مدرک هنگام رندر بررسی می‌شود */
+/** اسلاگ‌هایی که در بیلد ساخته می‌شوند */
 export function getBuildableDocSlugs(): string[] {
 	return DOC_LANDINGS.filter((landing) => landing.status === "published" || !ALLOW_INDEXING).map((landing) => landing.slug);
 }
 
-/** صفحه‌ی قابل رندر یا null (= ۴۰۴): پیش‌نویس فقط در حالت بسته؛ منتشرشده فقط اگر مدرک (یا دسته‌اش) در سامانه فعال باشد */
+/**
+ * صفحه‌ی قابل رندر یا null (= ۴۰۴): پیش‌نویس فقط در حالت بسته؛ منتشرشده همیشه، چه مدرکش در سامانه فعال باشد چه نه.
+ * مدارک سامانه فقط برای ویجت قیمت و پیش‌انتخاب فلوی سفارش خوانده می‌شوند و نبودشان صفحه را نمی‌بندد.
+ */
 export async function resolveDocLanding(rawSlug: string): Promise<ResolvedDocLanding | null> {
 	const slug = normalizeDocSlug(rawSlug);
 	const landing = DOC_LANDINGS.find((item) => item.slug === slug);
@@ -113,18 +112,12 @@ export async function resolveDocLanding(rawSlug: string): Promise<ResolvedDocLan
 		return toResolved(landing, items, true);
 	}
 
-	if (!isLinkable(landing)) return null;
-	if (active && !items.length) return null;
 	return toResolved(landing, items, false);
 }
 
-/** صفحات منتشرشده‌ای که واقعاً در دسترس‌اند؛ منبع لینک‌های فوتر، صفحه‌ی اصلی، مرتبط‌ها و sitemap */
+/** صفحات منتشرشده؛ منبع لینک‌های فوتر، صفحه‌ی اصلی، مرتبط‌ها و sitemap */
 export async function getLiveDocLandings(): Promise<DocLanding[]> {
-	const published = DOC_LANDINGS.filter((landing) => landing.status === "published" && isLinkable(landing));
-	if (!published.length) return [];
-	const active = await loadActiveItems();
-	if (!active) return published;
-	return published.filter((landing) => findItems(landing, active).length > 0);
+	return DOC_LANDINGS.filter((landing) => landing.status === "published");
 }
 
 export function isDocHubRenderable(): boolean {

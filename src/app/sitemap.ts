@@ -20,8 +20,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
 	const [posts, liveLandings] = await Promise.all([getAllPostSlugs(), getLiveDocLandings()]);
 
-	// /blog بدون مقاله noindex است، پس فقط وقتی دست‌کم یک مقاله منتشر شده در sitemap می‌آید
-	const staticPaths = posts.length ? [...STATIC_PATHS, "/blog"] : STATIC_PATHS;
+	// /blog بدون مقاله و راهنمای مدرک noindex است، پس فقط وقتی دست‌کم یکی منتشر شده در sitemap می‌آید
+	const staticPaths = posts.length || liveLandings.length ? [...STATIC_PATHS, "/blog"] : STATIC_PATHS;
 	const staticEntries: MetadataRoute.Sitemap = staticPaths.map((path) => ({ url: absoluteUrl(path) }));
 
 	const hubEntries: MetadataRoute.Sitemap =

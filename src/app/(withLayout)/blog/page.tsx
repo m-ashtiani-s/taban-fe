@@ -2,14 +2,17 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { buildMetadata } from "@/config/site";
+import { buildMetadata, softLaunchRobots } from "@/config/site";
 import { getPostsPage } from "@/server/wordpress";
+import { getLiveDocLandings } from "@/server/docLandings";
 import { convertToPersianNumber } from "@/utils/enNumberToPersian";
 import ArticleCard from "./_components/articleCard/articleCard";
 import FeaturedCard from "./_components/featuredCard/featuredCard";
 import SearchBar from "./_components/searchBar/searchBar";
 import { parseBlogPage } from "./_utils/parseBlogPage";
 import { blogPageHref } from "./_utils/blogPageHref";
+import { filterDocGuides } from "./_utils/filterDocGuides";
+import { docLandingToArticleCard, postToArticleCard } from "./_utils/toArticleCard";
 
 type BlogSearchParams = { page?: string; term?: string };
 
@@ -29,17 +32,21 @@ export async function generateMetadata({ searchParams }: { searchParams: BlogSea
         };
     }
 
-    // تا وقتی مجله هیچ مقاله‌ای ندارد، /blog فقط پیام «مقاله‌ای یافت نشد» است و نباید ایندکس شود (soft 404)
-    const firstPage = page === 1 ? await getPostsPage({ page: 1, pageSize: PER_PAGE, term: "" }).catch(() => null) : null;
-    const isEmpty = page === 1 && firstPage?.totalElements === 0;
+    // تا وقتی مجله نه مقاله دارد نه راهنمای مدرک، /blog فقط پیام «مقاله‌ای یافت نشد» است و نباید ایندکس شود (soft 404)
+    const [firstPage, docGuides] = await Promise.all([
+        page === 1 ? getPostsPage({ page: 1, pageSize: PER_PAGE, term: "" }).catch(() => null) : null,
+        getLiveDocLandings(),
+    ]);
+    const isEmpty = page === 1 && firstPage?.totalElements === 0 && docGuides.length === 0;
 
     const pageSuffix = page > 1 ? ` — صفحه ${convertToPersianNumber(page)}` : "";
+    const path = page > 1 ? `/blog?page=${page}` : "/blog";
     return buildMetadata({
         title: `مجله رسمی‌یاب | مقالات تخصصی ترجمه رسمی${pageSuffix}`,
         absoluteTitle: true,
         description: page > 1 ? `${BLOG_DESCRIPTION} صفحه ${convertToPersianNumber(page)}.` : BLOG_DESCRIPTION,
-        path: page > 1 ? `/blog?page=${page}` : "/blog",
-        robots: isEmpty ? { index: false, follow: true } : undefined,
+        path,
+        robots: isEmpty ? { index: false, follow: true } : softLaunchRobots(path),
     });
 }
 
@@ -49,8 +56,14 @@ export default async function BlogPage({ searchParams }: { searchParams: BlogSea
     if (currentPage === null) notFound();
 
     // صفحه‌ی بیشتر از تعداد صفحات = ۴۰۴ واقعی (نه soft 404)؛ خطای موقت وردپرس پرتاب می‌شود و صفحه‌ی خطا می‌دهد
-    const data = await getPostsPage({ page: currentPage, pageSize: PER_PAGE, term });
+    const [data, liveLandings] = await Promise.all([getPostsPage({ page: currentPage, pageSize: PER_PAGE, term }), getLiveDocLandings()]);
     if (!data) notFound();
+
+    // راهنماهای مدرک صفحه‌بندی وردپرس را ندارند؛ همه با هم بالای صفحه‌ی اول می‌آیند
+    const docGuides = filterDocGuides(liveLandings, term);
+    const visibleDocGuides = currentPage === 1 ? docGuides : [];
+    const publishedCount = data.totalElements + docGuides.length;
+    const isEmpty = data.elements.length === 0 && visibleDocGuides.length === 0;
 
     return (
         <div className="bg-suppliment min-h-[100dvh]">
@@ -113,7 +126,7 @@ export default async function BlogPage({ searchParams }: { searchParams: BlogSea
                     )}
 
                     <div className="flex items-center gap-8 pt-4 border-t border-white/10 w-full max-w-xl justify-center">
-                        {[{ n: convertToPersianNumber(data.totalElements), l: "مقاله منتشرشده" }].map((s) => (
+                        {[{ n: convertToPersianNumber(publishedCount), l: "مقاله منتشرشده" }].map((s) => (
                             <div key={s.l} className="flex flex-col items-center gap-0.5">
                                 <span className="text-secondary font-extrabold text-xl">{s.n}</span>
                                 <span className="text-white/35 text-xs">{s.l}</span>
@@ -126,8 +139,18 @@ export default async function BlogPage({ searchParams }: { searchParams: BlogSea
             {/* ── Posts ── */}
             <section className="py-16">
                 <div className="container max-lg:px-4 flex flex-col gap-12">
-                    <h2 className="sr-only">{term ? `نتایج جستجو برای «${term}»` : "جدیدترین مقالات مجله رسمی‌یاب"}</h2>
-                    {data.elements.length === 0 ? (
+                    {visibleDocGuides.length > 0 && (
+                        <div className="flex flex-col gap-6">
+                            <h2 className="peyda text-primary font-extrabold text-[26px] max-lg:text-xl">راهنمای ترجمه رسمی مدارک</h2>
+                            <div className="grid grid-cols-3 max-lg:grid-cols-2 max-sm:grid-cols-1 gap-5">
+                                {visibleDocGuides.map((landing) => (
+                                    <ArticleCard key={landing.slug} article={docLandingToArticleCard(landing)} />
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {isEmpty ? (
                         <div className="bg-white rounded-2xl p-16 text-center flex flex-col items-center gap-4 shadow-sm">
                             <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#9CA0B0" strokeWidth="1.5">
                                 <circle cx="11" cy="11" r="8" />
@@ -139,7 +162,11 @@ export default async function BlogPage({ searchParams }: { searchParams: BlogSea
                             <Link href="/blog" className="text-secondary text-sm font-semibold">مشاهده همه مقالات</Link>
                         </div>
                     ) : (
-                        <>
+                        data.elements.length > 0 && (
+                        <div className="flex flex-col gap-6">
+                            <h2 className={visibleDocGuides.length > 0 ? "peyda text-primary font-extrabold text-[26px] max-lg:text-xl" : "sr-only"}>
+                                {term ? `نتایج جستجو برای «${term}»` : "جدیدترین مقالات مجله رسمی‌یاب"}
+                            </h2>
                             {currentPage === 1 && !term && data.elements.length >= 3 && (
                                 <div className="grid grid-cols-3 max-lg:grid-cols-1 gap-5" style={{ gridTemplateRows: "1fr" }}>
                                     <div className="col-span-2 max-lg:col-span-1 min-h-[360px]">
@@ -147,7 +174,7 @@ export default async function BlogPage({ searchParams }: { searchParams: BlogSea
                                     </div>
                                     <div className="flex flex-col gap-5">
                                         {data.elements.slice(1, 3).map((p) => (
-                                            <ArticleCard key={p.id} post={p} />
+                                            <ArticleCard key={p.id} article={postToArticleCard(p)} />
                                         ))}
                                     </div>
                                 </div>
@@ -158,10 +185,11 @@ export default async function BlogPage({ searchParams }: { searchParams: BlogSea
                                     ? data.elements.slice(3)
                                     : data.elements
                                 ).map((p) => (
-                                    <ArticleCard key={p.id} post={p} />
+                                    <ArticleCard key={p.id} article={postToArticleCard(p)} />
                                 ))}
                             </div>
-                        </>
+                        </div>
+                        )
                     )}
 
                     {data.totalPages > 1 && (
