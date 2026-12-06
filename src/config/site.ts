@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import { ALLOW_INDEXING, SITE_URL } from "./global";
-import { DOC_LANDINGS, docLandingPath } from "./docLandings";
+import { DOC_HUB, DOC_LANDINGS, DOC_LANDINGS_BASE_PATH, docLandingPath } from "./docLandings";
 import { FaqItem } from "@/types/faq.type";
 
 /**
@@ -23,11 +23,16 @@ export const SITE_BASE_URL = (SITE_URL || CANONICAL_SITE_URL).replace(/\/$/, "")
 /**
  * لانچ تدریجی: تا وقتی ALLOW_INDEXING کل سایت را باز نکرده، فقط این مسیرها روی دامنه‌ی اصلی ایندکس می‌شوند و
  * بقیه‌ی صفحات noindex می‌مانند. شرط دامنه برای این است که استیجینگ و محیط محلی (SITE_URL دیگر) هرگز ایندکس نشوند.
- * صفحه‌ای که آماده‌ی ایندکس شد به این فهرست اضافه می‌شود؛ صفحات مدرکِ published خودکار در آن‌اند و /blog
+ * صفحه‌ای که آماده‌ی ایندکس شد به این فهرست اضافه می‌شود؛ هاب و صفحات مدرکِ published خودکار در آن‌اند و /blog
  * هم چون فهرست همین صفحات است، با آن‌ها باز می‌شود. با ALLOW_INDEXING=true این فهرست بی‌اثر است.
  */
 const PUBLISHED_DOC_LANDING_PATHS = DOC_LANDINGS.filter((landing) => landing.status === "published").map((landing) => docLandingPath(landing.slug));
-export const SOFT_LAUNCH_INDEXABLE_PATHS = ["/", ...(PUBLISHED_DOC_LANDING_PATHS.length ? ["/blog"] : []), ...PUBLISHED_DOC_LANDING_PATHS];
+export const SOFT_LAUNCH_INDEXABLE_PATHS = [
+	"/",
+	...(PUBLISHED_DOC_LANDING_PATHS.length ? ["/blog"] : []),
+	...(DOC_HUB.status === "published" ? [DOC_LANDINGS_BASE_PATH] : []),
+	...PUBLISHED_DOC_LANDING_PATHS,
+];
 export const IS_SOFT_LAUNCH = !ALLOW_INDEXING && SITE_BASE_URL === CANONICAL_SITE_URL && SOFT_LAUNCH_INDEXABLE_PATHS.length > 0;
 
 export const INDEXABLE_ROBOTS: Metadata["robots"] = {

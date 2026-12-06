@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { docLandingPath } from "@/config/docLandings";
+import { DOC_HUB, DOC_LANDINGS_BASE_PATH, docLandingPath } from "@/config/docLandings";
 import { getLiveDocLandings } from "@/server/docLandings";
 import SocialLinks from "../socialLinks/socialLinks";
 import { FOOTER_INTRO, FOOTER_LINKS } from "./_constants/footerContent";
@@ -24,6 +24,13 @@ export const Footer = async () => {
 						<nav aria-label="خدمات پرتقاضا" className="flex flex-col items-center gap-3 mt-8 max-lg:!px-4">
 							<div className="peyda text-neutral-200 font-medium">خدمات پرتقاضا</div>
 							<ul className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-neutral-300">
+								{DOC_HUB.status === "published" && (
+									<li>
+										<Link href={DOC_LANDINGS_BASE_PATH} className="hover:text-secondary duration-200">
+											ترجمه رسمی مدارک
+										</Link>
+									</li>
+								)}
 								{liveLandings.map((landing) => (
 									<li key={landing.slug}>
 										<Link href={docLandingPath(landing.slug)} className="hover:text-secondary duration-200">

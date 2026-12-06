@@ -5,7 +5,7 @@ import { Metadata } from "next";
 import TabanButton from "./_components/common/tabanButton/tabanButton";
 import { Footer } from "./_components/footer/footer";
 import { Header } from "./_components/header/header";
-import { IconDocument, IconEmbassy, IconGuarantee, IconJustice, IconTick, IconTranslate } from "./_components/icon/icons";
+import { IconArrow, IconDocument, IconEmbassy, IconGuarantee, IconJustice, IconTick, IconTranslate } from "./_components/icon/icons";
 import CommentsSlider from "./_homeAssets/_components/commentsSlider/commentsSlider";
 import { comments } from "@/constants/comments";
 import { BlogPostDto } from "@/types/blogPost.type";
@@ -30,7 +30,7 @@ import BlogPreview from "./_homeAssets/_components/blogPreview/blogPreview";
 import Faq from "./_components/faq/faq";
 import JsonLd from "./_components/jsonLd/jsonLd";
 import { SITE_DESCRIPTION, SITE_TITLE, buildFaqPage, buildMetadata, softLaunchRobots } from "@/config/site";
-import { docLandingPath } from "@/config/docLandings";
+import { DOC_HUB, DOC_LANDINGS_BASE_PATH, docLandingPath } from "@/config/docLandings";
 import { getPostsPage } from "@/server/wordpress";
 import { getLiveDocLandings } from "@/server/docLandings";
 
@@ -285,6 +285,12 @@ export default async function Home() {
 						<section className="container max-lg:!px-4">
 							<div className="flex flex-col items-center text-center gap-3 mb-10">
 								<h2 className="text-2xl lg:text-3xl font-bold peyda text-primary">پرتقاضاترین مدارک برای ترجمه رسمی</h2>
+								{DOC_HUB.status === "published" && (
+									<Link href={DOC_LANDINGS_BASE_PATH} className="inline-flex items-center gap-1 text-secondary font-medium hover:underline underline-offset-4">
+										راهنمای کامل ترجمه رسمی مدارک
+										<IconArrow width={18} height={18} strokeWidth={0} className="fill-secondary -rotate-90" />
+									</Link>
+								)}
 							</div>
 							<ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
 								{liveLandings.map((landing) => (

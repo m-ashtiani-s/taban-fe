@@ -1,10 +1,20 @@
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://rasmiyab.com").replace(/\/$/, "");
 const SITE_HOST = new URL(SITE_URL).host;
 
-// صفحات فرود مدرک: آدرس عمومی فارسی است ولی Next 14 پوشه‌ی غیرلاتین را match نمی‌کند، پس روت داخلی
-// لاتین است و با rewrite سرو می‌شود (هم‌مقدار با DOC_LANDINGS_BASE_PATH در src/config/docLandings.ts)
-const DOC_LANDINGS_PUBLIC_PATH = encodeURI("/ترجمه-رسمی");
-const DOC_LANDINGS_INTERNAL_PATH = "/official-translation";
+// صفحات فرود مدرک از آذر ۱۴۰۵ آدرس لاتین دارند (/official-translation/<slug>، هم‌مقدار با DOC_LANDINGS_BASE_PATH
+// در src/config/docLandings.ts). آدرس‌های فارسی قبلی با ۳۰۱ به آدرس جدید هر صفحه می‌روند تا لینک‌ها و ایندکس قبلی از دست نرود.
+const DOC_LANDINGS_PATH = "/official-translation";
+const LEGACY_DOC_LANDINGS_PATH = encodeURI("/ترجمه-رسمی");
+const LEGACY_DOC_LANDING_SLUGS = {
+	"مدارک-تحصیلی": "academic-documents",
+	دانشنامه: "degree-certificate",
+	"ریزنمرات-دانشگاهی": "university-transcript",
+	"سند-ازدواج": "marriage-certificate",
+	"کارت-ملی": "national-id-card",
+	شناسنامه: "birth-certificate",
+	"گواهی-اشتغال-به-کار": "employment-certificate",
+	"گواهی-عدم-سوءپیشینه": "police-clearance-certificate",
+};
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -40,8 +50,6 @@ const nextConfig = {
 				source: "/wp-json/:path*",
 				destination: "https://wp.rasmiyab.com/wp-json/:path*",
 			},
-			{ source: DOC_LANDINGS_PUBLIC_PATH, destination: DOC_LANDINGS_INTERNAL_PATH },
-			{ source: `${DOC_LANDINGS_PUBLIC_PATH}/:slug`, destination: `${DOC_LANDINGS_INTERNAL_PATH}/:slug` },
 		];
 	},
 	async redirects() {
@@ -53,9 +61,14 @@ const nextConfig = {
 				destination: `${SITE_URL}/:path*`,
 				statusCode: 301,
 			},
-			// دسترسی مستقیم به روت داخلی لاتین نسخه‌ی تکراری می‌سازد؛ به آدرس فارسی canonical می‌رود
-			{ source: DOC_LANDINGS_INTERNAL_PATH, destination: DOC_LANDINGS_PUBLIC_PATH, statusCode: 301 },
-			{ source: `${DOC_LANDINGS_INTERNAL_PATH}/:slug`, destination: `${DOC_LANDINGS_PUBLIC_PATH}/:slug`, statusCode: 301 },
+			{ source: LEGACY_DOC_LANDINGS_PATH, destination: DOC_LANDINGS_PATH, statusCode: 301 },
+			...Object.entries(LEGACY_DOC_LANDING_SLUGS).map(([legacySlug, slug]) => ({
+				source: `${LEGACY_DOC_LANDINGS_PATH}/${encodeURIComponent(legacySlug)}`,
+				destination: `${DOC_LANDINGS_PATH}/${slug}`,
+				statusCode: 301,
+			})),
+			// اسلاگ فارسی ناشناخته به هاب می‌رود، نه ۴۰۴
+			{ source: `${LEGACY_DOC_LANDINGS_PATH}/:slug`, destination: DOC_LANDINGS_PATH, statusCode: 301 },
 		];
 		if (SITE_URL.startsWith("https://")) {
 			canonicalRedirects.push({

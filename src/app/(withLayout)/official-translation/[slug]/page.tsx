@@ -1,48 +1,35 @@
-import { Fragment, ReactNode } from "react";
 import { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { DOC_HUB, DOC_LANDINGS, DOC_LANDINGS_BASE_PATH, DOC_LANDING_TRUST_POINTS, docLandingPath } from "@/config/docLandings";
+import { DOC_HUB, DOC_LANDINGS, DOC_LANDINGS_BASE_PATH, docLandingPath } from "@/config/docLandings";
 import { BreadcrumbItem, ORGANIZATION_ID, absoluteUrl, buildBreadcrumbList, buildFaqPage, buildMetadata, softLaunchRobots } from "@/config/site";
 import { getBuildableDocSlugs, getLiveDocLandings, isDocHubRenderable, resolveDocLanding } from "@/server/docLandings";
 import TabanButton from "@/app/_components/common/tabanButton/tabanButton";
 import Breadcrumb from "@/app/_components/breadcrumb/breadcrumb";
-import Faq from "@/app/_components/faq/faq";
 import JsonLd from "@/app/_components/jsonLd/jsonLd";
-import { IconArrow, IconGuarantee, IconJustice, IconMoney, IconTranslate, IconTruck } from "@/app/_components/icon/icons";
+import { IconArrow, IconTranslate } from "@/app/_components/icon/icons";
 import { convertToJalaliDate } from "@/utils/dateConverts";
-import { convertToPersianNumber } from "@/utils/enNumberToPersian";
 import { DocLandingSection } from "@/types/docLanding.type";
 import LivePrice from "../_components/livePrice/livePrice";
 import LandingPhoto from "../_components/landingPhoto/landingPhoto";
+import DocTrustBar from "../_components/docTrustBar/docTrustBar";
+import DocHeroIllustration from "../_components/docHeroIllustration/docHeroIllustration";
+import DocToc from "../_components/docToc/docToc";
+import DocSectionCard from "../_components/docSectionCard/docSectionCard";
+import DocFaqSection from "../_components/docFaqSection/docFaqSection";
+import DocGuideList from "../_components/docGuideList/docGuideList";
+import DocOrderCta from "../_components/docOrderCta/docOrderCta";
+import DocAsideCta from "../_components/docAsideCta/docAsideCta";
+import DocStickyCta from "../_components/docStickyCta/docStickyCta";
+import { DOC_FAQ_SECTION_ID } from "../_constants/docPage";
+import { groupSections } from "../_utils/groupSections";
 import { renderRichText } from "../_utils/renderRichText";
 
 type DocLandingPageProps = { params: { slug: string } };
 
-/** هر H2 با H3های زیرش یک کارت می‌شود تا صفحه‌ی بلند ریتم و نقطه‌ی توقف داشته باشد */
-type SectionGroup = { id: string; heading: DocLandingSection; children: DocLandingSection[] };
-
-const TRUST_ICONS: Record<(typeof DOC_LANDING_TRUST_POINTS)[number]["icon"], ReactNode> = {
-	justice: <IconJustice viewBox="0 0 48 48" width={26} height={26} className="fill-secondary stroke-0" />,
-	guarantee: <IconGuarantee width={24} height={24} className="stroke-secondary" />,
-	money: <IconMoney width={24} height={24} className="stroke-secondary" />,
-	truck: <IconTruck width={24} height={24} className="stroke-secondary" />,
-};
-
-function groupSections(sections: DocLandingSection[]): SectionGroup[] {
-	const groups: SectionGroup[] = [];
-	sections.forEach((section) => {
-		const last = groups[groups.length - 1];
-		if (section.level === 3 && last) last.children.push(section);
-		else groups.push({ id: `bakhsh-${groups.length + 1}`, heading: section, children: [] });
-	});
-	return groups;
-}
-
-// مسیر عمومی فارسی است (/ترجمه-رسمی/<اسلاگ>) و با rewrite به این روت لاتین می‌رسد چون Next 14 پوشه‌ی
-// غیرلاتین را match نمی‌کند. اسلاگ ممکن است انکدشده برسد، پس به‌جای dynamicParams=false، اسلاگ ناشناخته
-// یا پیش‌نویسِ سایت ایندکس‌پذیر در resolveDocLanding به notFound می‌رسد. مدارک سامانه (برای ویجت قیمت) هر ساعت بازخوانی می‌شوند.
+// آدرس‌های فارسی قدیمی (/ترجمه-رسمی/<اسلاگ>) در next.config.mjs با ۳۰۱ به این روت می‌رسند. به‌جای
+// dynamicParams=false، اسلاگ ناشناخته یا پیش‌نویسِ سایت ایندکس‌پذیر در resolveDocLanding به notFound می‌رسد.
+// مدارک سامانه (برای ویجت قیمت) هر ساعت بازخوانی می‌شوند.
 export const revalidate = 3600;
 
 export function generateStaticParams() {
@@ -91,7 +78,7 @@ export default async function DocLandingPage({ params }: DocLandingPageProps) {
 	const orderHref = landing.translationItemId ? `/new-order?item=${landing.translationItemId}` : "/new-order";
 	const draftPlaceholder = <p className="text-neutral-400 italic">متن این بخش در دست نگارش است.</p>;
 	const heroPhotoVisible = !!landing.heroPhoto?.ready;
-	const tocItems = [...groups.map((group) => ({ id: group.id, title: group.heading.heading })), ...(faqItems.length ? [{ id: "porsesh-ha", title: "پرسش‌های متداول" }] : [])];
+	const tocItems = [...groups.map((group) => ({ id: group.id, title: group.heading.heading })), ...(faqItems.length ? [{ id: DOC_FAQ_SECTION_ID, title: "پرسش‌های متداول" }] : [])];
 
 	const serviceLd = {
 		"@context": "https://schema.org",
@@ -110,9 +97,6 @@ export default async function DocLandingPage({ params }: DocLandingPageProps) {
 		landing.isPreview || !href.startsWith(`${DOC_LANDINGS_BASE_PATH}/`) || liveLandingPaths.has(href.split("#")[0]);
 
 	const livePrice = <LivePrice translationItemId={landing.translationItemId} items={landing.items} documentName={landing.name} sourcePage={path} />;
-
-	const renderPhoto = (section: DocLandingSection) =>
-		section.photo && <LandingPhoto photo={section.photo} sizes="(max-width: 1024px) 100vw, 760px" className="rounded-2xl mb-6" />;
 
 	const renderBody = (section: DocLandingSection) => (
 		<>
@@ -198,7 +182,6 @@ export default async function DocLandingPage({ params }: DocLandingPageProps) {
 						)}
 					</div>
 
-					{/* تا عکس واقعی هیرو آماده نشده، تصویرسازی سبک برگه‌ی ترجمه‌ی رسمی (تزئینی و بدون متن واقعی) می‌آید */}
 					{heroPhotoVisible && landing.heroPhoto ? (
 						<div className="relative">
 							<div className="absolute inset-0 translate-x-4 translate-y-4 rotate-[-3deg] rounded-3xl bg-white/[0.06] border border-white/10 max-lg:hidden" />
@@ -209,213 +192,55 @@ export default async function DocLandingPage({ params }: DocLandingPageProps) {
 							/>
 						</div>
 					) : (
-						<div aria-hidden className="max-lg:hidden relative h-[340px]">
-							<div className="absolute inset-y-8 left-14 right-2 rotate-[-5deg] rounded-3xl bg-white/[0.06] border border-white/10" />
-							<div className="absolute inset-y-0 left-6 right-10 rounded-3xl bg-white shadow-[0_30px_60px_-20px_rgba(0,0,0,0.45)] p-7 flex flex-col">
-								<div className="flex items-center justify-between">
-									<div className="flex flex-col gap-1.5">
-										<span className="h-2.5 w-24 rounded-full bg-primary/80" />
-										<span className="h-2 w-16 rounded-full bg-neutral-2" />
-									</div>
-									<span className="peyda text-[11px] font-bold text-secondary border border-secondary/40 rounded-full px-3 py-1">ترجمه رسمی</span>
-								</div>
-								<div className="mt-7 flex flex-col gap-3">
-									{["w-full", "w-11/12", "w-10/12", "w-full", "w-8/12", "w-9/12"].map((width, i) => (
-										<span key={i} className={`h-2 rounded-full bg-neutral-1 ${width}`} />
-									))}
-								</div>
-								<div className="mt-auto flex items-end justify-between">
-									<div className="flex flex-col gap-1.5">
-										<span className="h-2 w-20 rounded-full bg-neutral-2" />
-										<span className="h-2 w-14 rounded-full bg-neutral-1" />
-									</div>
-									<div className="w-24 h-24 rounded-full border-2 border-dashed border-secondary/70 flex items-center justify-center rotate-[-14deg]">
-										<div className="w-[76px] h-[76px] rounded-full border border-secondary/50 flex items-center justify-center text-center">
-											<span className="peyda text-[10px] leading-4 font-bold text-secondary">
-												مهر و امضای
-												<br />
-												مترجم رسمی
-											</span>
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
+						<DocHeroIllustration />
 					)}
 				</div>
 			</section>
 
 			{/* ── نوار ویژگی‌ها (روی لبه‌ی هیرو) ── */}
-			<div className="container max-lg:px-4 relative z-20 -mt-16">
-				<ul className="grid grid-cols-4 max-lg:grid-cols-2 bg-white rounded-3xl shadow-[0_20px_50px_-24px_rgba(26,48,71,0.35)] border border-neutral-100 divide-x divide-x-reverse divide-neutral-100 max-lg:divide-x-0">
-					{DOC_LANDING_TRUST_POINTS.map((point) => (
-						<li key={point.title} className="flex items-center gap-3 px-6 py-5 max-lg:flex-col max-lg:text-center max-lg:gap-2 max-lg:px-3 max-lg:py-4">
-							<span className="w-11 h-11 rounded-2xl bg-suppliment flex items-center justify-center shrink-0">{TRUST_ICONS[point.icon]}</span>
-							<span className="flex flex-col min-w-0 max-lg:items-center">
-								<span className="peyda font-bold text-primary text-[15px] max-lg:text-sm">{point.title}</span>
-								<span className="text-xs text-neutral-500 leading-5">{point.desc}</span>
-							</span>
-						</li>
-					))}
-				</ul>
-			</div>
+			<DocTrustBar />
 
 			{/* ── محتوا + فهرست ── */}
 			<div className="container max-lg:px-4 grid lg:grid-cols-[minmax(0,1fr)_290px] gap-8 items-start pt-10 pb-16 lg:pt-14 lg:pb-24">
 				<div className="flex flex-col gap-6 min-w-0">
-					{tocItems.length > 2 && (
-						<details className="lg:hidden group bg-white rounded-2xl border border-neutral-100 px-5">
-							<summary className="flex items-center justify-between py-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden peyda font-bold text-primary">
-								در این صفحه
-								<IconArrow width={22} height={22} strokeWidth={0} className="fill-neutral-400 rotate-180 group-open:rotate-0 duration-200" />
-							</summary>
-							<ol className="pb-4 flex flex-col gap-2.5 text-sm">
-								{tocItems.map((item, index) => (
-									<li key={item.id}>
-										<a href={`#${item.id}`} className="flex gap-2 text-neutral-600 hover:text-secondary">
-											<span className="text-secondary peyda">{convertToPersianNumber(index + 1)}.</span>
-											{item.title}
-										</a>
-									</li>
-								))}
-							</ol>
-						</details>
-					)}
+					{tocItems.length > 2 && <DocToc items={tocItems} variant="mobile" />}
 
-					{groups.map((group) => {
-						const isPrice = group === priceGroup;
-						return (
-							<section
-								key={group.id}
-								id={group.id}
-								className={`scroll-mt-28 bg-white rounded-3xl border p-8 max-lg:p-5 ${isPrice ? "border-secondary/40 ring-4 ring-secondary/10" : "border-neutral-100"}`}
-							>
-								<h2 className="peyda text-primary font-extrabold text-[26px] max-lg:text-xl leading-snug mb-5">{group.heading.heading}</h2>
-								{renderPhoto(group.heading)}
-								<div className="doc-prose">
-									{renderBody(group.heading)}
-									{group.children.map((child) => (
-										<Fragment key={child.heading}>
-											<h3>{child.heading}</h3>
-											{renderPhoto(child)}
-											{renderBody(child)}
-										</Fragment>
-									))}
-								</div>
-							</section>
-						);
-					})}
+					{groups.map((group) => (
+						<DocSectionCard key={group.id} group={group} highlighted={group === priceGroup} renderBody={renderBody} />
+					))}
 
-					{faqItems.length > 0 && (
-						<section id="porsesh-ha" className="scroll-mt-28 flex flex-col gap-5 pt-4">
-							<div className="flex flex-col gap-2">
-								<span className="inline-flex items-center gap-2 text-secondary text-sm font-medium">
-									<span className="h-px w-8 bg-secondary" />
-									پاسخ کوتاه به سوال‌های رایج
-								</span>
-								<h2 className="peyda text-primary font-extrabold text-[26px] max-lg:text-xl">پرسش‌های متداول {landing.keyword}</h2>
-							</div>
-							<div className="bg-white rounded-3xl">
-								<Faq items={faqItems} />
-							</div>
-						</section>
-					)}
+					{faqItems.length > 0 && <DocFaqSection title={`پرسش‌های متداول ${landing.keyword}`} items={faqItems} />}
 
 					{related.length > 0 && (
 						<nav aria-label="مدارک مرتبط" className="flex flex-col gap-4 pt-4">
 							<h2 className="peyda text-primary font-extrabold text-[26px] max-lg:text-xl">مدارک مرتبط</h2>
-							<ul className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-								{related.map((item) => (
-									<li key={item.slug}>
-										<Link
-											href={docLandingPath(item.slug)}
-											className="group h-full flex items-center gap-4 bg-white border border-neutral-200 rounded-2xl p-5 hover:border-secondary/50 hover:shadow-lg duration-200"
-										>
-											<span className="w-11 h-11 rounded-xl bg-primary/5 group-hover:bg-primary flex items-center justify-center shrink-0 duration-200">
-												<IconTranslate strokeWidth={0} className="fill-secondary w-6 h-6" />
-											</span>
-											<span className="peyda font-semibold text-neutral-800 flex-1">{item.keyword}</span>
-											<IconArrow width={20} height={20} strokeWidth={0} className="fill-neutral-300 group-hover:fill-secondary -rotate-90 duration-200" />
-										</Link>
-									</li>
-								))}
-							</ul>
+							<DocGuideList landings={related} />
 						</nav>
 					)}
 
 					{/* ── دعوت پایانی ── */}
-					<div className="relative overflow-hidden rounded-3xl bg-gradient-to-l from-primary to-[#22405e] p-8 lg:p-10 mt-4">
-						<img src="/images/footer/pattern2.svg" alt="" className="w-72 absolute left-0 bottom-0 opacity-20 pointer-events-none" />
-						<div className="relative z-10 flex items-center justify-between gap-6 max-lg:flex-col max-lg:items-start">
-							<div className="flex flex-col gap-2">
-								<p className="peyda text-white text-2xl max-lg:text-xl font-extrabold">ترجمه رسمی {landing.name} را همین حالا شروع کنید</p>
-								<p className="text-white/65 text-sm leading-7">مدرک و زبان را انتخاب کنید، هزینه را پیش از پرداخت ببینید و سفارش را آنلاین ثبت کنید.</p>
-							</div>
-							<TabanButton
-								isLink
-								href={orderHref}
-								data-track-event="start_order"
-								data-track-source={`${path}#cta`}
-								data-track-item={landing.translationItemId ?? undefined}
-								icon={<IconTranslate strokeWidth={0} className="fill-white w-5 h-5" />}
-								className="!bg-secondary !border-none !text-white !no-underline font-semibold rounded-xl shrink-0"
-							>
-								ثبت سفارش آنلاین
-							</TabanButton>
-						</div>
-					</div>
+					<DocOrderCta
+						title={`ترجمه رسمی ${landing.name} را همین حالا شروع کنید`}
+						description="مدرک و زبان را انتخاب کنید، هزینه را پیش از پرداخت ببینید و سفارش را آنلاین ثبت کنید."
+						href={orderHref}
+						trackSource={`${path}#cta`}
+						trackItem={landing.translationItemId ?? undefined}
+					/>
 				</div>
 
 				{/* ── ستون کناری (دسکتاپ) ── */}
 				<aside className="max-lg:hidden sticky top-24 flex flex-col gap-4">
-					{tocItems.length > 2 && (
-						<nav aria-label="فهرست مطالب" className="bg-white rounded-3xl border border-neutral-100 p-6">
-							<div className="peyda font-bold text-primary mb-4">در این صفحه</div>
-							<ol className="flex flex-col gap-1 text-sm">
-								{tocItems.map((item, index) => (
-									<li key={item.id}>
-										<a href={`#${item.id}`} className="flex gap-2.5 rounded-xl px-2 py-2 text-neutral-600 hover:bg-suppliment hover:text-primary duration-200 leading-6">
-											<span className="text-secondary peyda font-bold shrink-0">{convertToPersianNumber(index + 1)}</span>
-											{item.title}
-										</a>
-									</li>
-								))}
-							</ol>
-						</nav>
-					)}
-					<div className="relative overflow-hidden rounded-3xl bg-primary p-6 flex flex-col gap-4">
-						<img src="/images/footer/pattern1.svg" alt="" className="w-48 absolute right-0 top-0 opacity-20 pointer-events-none" />
-						<div className="relative z-10 flex flex-col gap-2">
-							<span className="peyda text-white font-bold text-lg">هزینه را از قبل بدانید</span>
-							<span className="text-white/65 text-sm leading-7">قیمت دقیق با تاییدات و نسخه‌ها، پیش از پرداخت در فرم سفارش نمایش داده می‌شود.</span>
-						</div>
-						<TabanButton
-							isLink
-							href={orderHref}
-							data-track-event="start_order"
-							data-track-source={`${path}#aside`}
-							data-track-item={landing.translationItemId ?? undefined}
-							className="relative z-10 !w-full !justify-center !bg-secondary !border-none !text-white !no-underline font-semibold rounded-xl"
-						>
-							شروع سفارش
-						</TabanButton>
-					</div>
+					{tocItems.length > 2 && <DocToc items={tocItems} variant="aside" />}
+					<DocAsideCta href={orderHref} trackSource={`${path}#aside`} trackItem={landing.translationItemId ?? undefined} />
 				</aside>
 			</div>
 
-			{/* دکمه‌ی چسبان موبایل در جریان صفحه است (sticky، نه fixed) تا محتوایی را نپوشاند و CLS نسازد */}
-			<div className="lg:hidden sticky bottom-[calc(env(safe-area-inset-bottom)+68px)] z-[90] px-4 pb-3">
-				<TabanButton
-					isLink
-					href={orderHref}
-					data-track-event="start_order"
-					data-track-source={`${path}#sticky`}
-					data-track-item={landing.translationItemId ?? undefined}
-					className="!w-full !justify-center !bg-secondary !border-none !text-white font-semibold shadow-lg rounded-xl"
-				>
-					سفارش ترجمه رسمی {landing.name}
-				</TabanButton>
-			</div>
+			<DocStickyCta
+				label={`سفارش ترجمه رسمی ${landing.name}`}
+				href={orderHref}
+				trackSource={`${path}#sticky`}
+				trackItem={landing.translationItemId ?? undefined}
+			/>
 		</article>
 	);
 }

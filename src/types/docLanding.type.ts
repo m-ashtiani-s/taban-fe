@@ -8,7 +8,8 @@ import { FaqItem } from "./faq.type";
 export type DocLandingStatus = "draft" | "published";
 
 /** ویجتی که باید زیر متن همان بخش رندر شود؛ این‌طوری ترتیب بلوک‌ها را محتوا تعیین می‌کند نه قالب */
-export type DocLandingWidget = "price" | "sample";
+/** guides فقط در هاب: فهرست راهنمای صفحات مدرکِ منتشرشده، بلافاصله بعد از کارت همان بخش (بیرون از متن تا استایل فهرست متن رویش ننشیند) */
+export type DocLandingWidget = "price" | "sample" | "guides";
 
 export type DocLandingSection = {
 	heading: string;
@@ -73,5 +74,8 @@ export type DocHub = {
 	metaDescription: string;
 	h1: string;
 	intro: string;
+	sections: DocLandingSection[];
+	faqs: FaqItem[];
+	heroPhoto?: DocLandingPhoto;
 	updatedAt: string | null;
 };
