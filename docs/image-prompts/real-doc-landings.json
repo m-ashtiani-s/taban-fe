@@ -1,0 +1,576 @@
+{
+  "policy": "Foregrounds are the original client-supplied pixels. Only privacy blur, crop, orientation, perspective straightening, resampling, background and soft contact shadow are applied. No AI redraw, synthetic text, invented translations, seals or identity values.",
+  "image_tool": "built-in image_gen for empty backgrounds ONLY; Pillow for deterministic original-image privacy blur and compositing as requested by user",
+  "date": "2026-12-06",
+  "supersedes": [
+    "doc-landings.json",
+    "sanad-ezdevaj.json"
+  ],
+  "background_prompts": [
+    {
+      "article": "madarek-tahsili",
+      "prompt": "Use case: photorealistic-natural. Asset type: empty photographic background plate for compositing real scanned documents without changing them. Make ONLY a light natural oak desk with subtle horizontal wood grain, warm soft daylight. Camera is exactly overhead, material fills entire 4:3 landscape 1600x1200 frame, no horizon, no perspective convergence. Very subtle realistic material texture, honest everyday professional office photography, even soft illumination. Empty and entirely uncluttered. NO documents, paper sheets, cards, books, folders, pens, stamps, plants, coffee, props, geometric platforms, typography, logos, gradients, vignette or graphical elements. No severe shadows across center. This is a material backdrop only, the real documents will be composited separately."
+    },
+    {
+      "article": "riznomarat",
+      "prompt": "Use case: photorealistic-natural. Asset type: empty photographic background plate for compositing real scanned documents without changing them. Make ONLY a muted sage gray archival desktop surface, barely textured, clean soft diffuse daylight. Camera is exactly overhead, material fills entire 4:3 landscape 1600x1200 frame, no horizon, no perspective convergence. Very subtle realistic material texture, honest everyday professional office photography, even soft illumination. Empty and entirely uncluttered. NO documents, paper sheets, cards, books, folders, pens, stamps, plants, coffee, props, geometric platforms, typography, logos, gradients, vignette or graphical elements. No severe shadows across center. This is a material backdrop only, the real documents will be composited separately."
+    },
+    {
+      "article": "official-translation",
+      "prompt": "Use case: photorealistic-natural. Asset type: empty photographic background plate for compositing real scanned documents without changing them. Make ONLY a very fine warm gray woven desk mat, very subtle texture, neutral soft side daylight. Camera is exactly overhead, material fills entire 4:3 landscape 1600x1200 frame, no horizon, no perspective convergence. Very subtle realistic material texture, honest everyday professional office photography, even soft illumination. Empty and entirely uncluttered. NO documents, paper sheets, cards, books, folders, pens, stamps, plants, coffee, props, geometric platforms, typography, logos, gradients, vignette or graphical elements. No severe shadows across center. This is a material backdrop only, the real documents will be composited separately."
+    },
+    {
+      "article": "daneshnameh",
+      "prompt": "Use case: photorealistic-natural. Asset type: empty photographic background plate for compositing real scanned documents without changing them. Make ONLY a cool pale blue-gray matte desktop, smooth and contemporary, gentle window light. Camera is exactly overhead, material fills entire 4:3 landscape 1600x1200 frame, no horizon, no perspective convergence. Very subtle realistic material texture, honest everyday professional office photography, even soft illumination. Empty and entirely uncluttered. NO documents, paper sheets, cards, books, folders, pens, stamps, plants, coffee, props, geometric platforms, typography, logos, gradients, vignette or graphical elements. No severe shadows across center. This is a material backdrop only, the real documents will be composited separately."
+    },
+    {
+      "article": "adam-sooe-pishine",
+      "prompt": "Use case: photorealistic-natural. Asset type: empty background plate for compositing real scanned documents without modifying them. Make ONLY a clean off-white desk with a subtle warm paper-like finish, realistic soft daylight. Camera is exactly overhead, material fills entire 4:3 landscape 1600x1200 frame, no horizon, no perspective convergence. Very subtle realistic material texture, honest everyday professional office photography, even soft illumination. Empty and entirely uncluttered. NO documents, paper sheets, cards, books, folders, pens, stamps, plants, coffee, props, geometric platforms, typography, logos, gradients, vignette or graphical elements. No severe shadows across center. Material backdrop only; real documents will be composited separately."
+    },
+    {
+      "article": "sanad-ezdevaj",
+      "prompt": "Use case: photorealistic-natural. Asset type: empty background plate for compositing real scanned documents without modifying them. Make ONLY a rich dark walnut wooden desk with understated grain, natural warm window light. Camera is exactly overhead, material fills entire 4:3 landscape 1600x1200 frame, no horizon, no perspective convergence. Very subtle realistic material texture, honest everyday professional office photography, even soft illumination. Empty and entirely uncluttered. NO documents, paper sheets, cards, books, folders, pens, stamps, plants, coffee, props, geometric platforms, typography, logos, gradients, vignette or graphical elements. No severe shadows across center. Material backdrop only; real documents will be composited separately."
+    },
+    {
+      "article": "shenasnameh",
+      "prompt": "Use case: photorealistic-natural. Asset type: empty background plate for compositing real scanned documents without modifying them. Make ONLY a matte sand-colored linen desk mat, fine natural weave, bright gentle daylight. Camera is exactly overhead, material fills entire 4:3 landscape 1600x1200 frame, no horizon, no perspective convergence. Very subtle realistic material texture, honest everyday professional office photography, even soft illumination. Empty and entirely uncluttered. NO documents, paper sheets, cards, books, folders, pens, stamps, plants, coffee, props, geometric platforms, typography, logos, gradients, vignette or graphical elements. No severe shadows across center. Material backdrop only; real documents will be composited separately."
+    },
+    {
+      "article": "kart-melli",
+      "prompt": "Use case: photorealistic-natural. Asset type: empty background plate for compositing real scanned documents without modifying them. Make ONLY a light cool-gray finely textured office desk surface, neutral clean diffuse light. Camera is exactly overhead, material fills entire 4:3 landscape 1600x1200 frame, no horizon, no perspective convergence. Very subtle realistic material texture, honest everyday professional office photography, even soft illumination. Empty and entirely uncluttered. NO documents, paper sheets, cards, books, folders, pens, stamps, plants, coffee, props, geometric platforms, typography, logos, gradients, vignette or graphical elements. No severe shadows across center. Material backdrop only; real documents will be composited separately."
+    },
+    {
+      "article": "gavahi-eshteghal",
+      "prompt": "Use case: photorealistic-natural. Asset type: empty background plate for compositing real scanned documents without modifying them. Make ONLY a charcoal blue-gray felt office desk pad, quiet low-contrast texture, balanced side daylight. Camera is exactly overhead, material fills entire 4:3 landscape 1600x1200 frame, no horizon, no perspective convergence. Very subtle realistic material texture, honest everyday professional office photography, even soft illumination. Empty and entirely uncluttered. NO documents, paper sheets, cards, books, folders, pens, stamps, plants, coffee, props, geometric platforms, typography, logos, gradients, vignette or graphical elements. No severe shadows across center. Material backdrop only; real documents will be composited separately."
+    }
+  ],
+  "assets": [
+    {
+      "folder": "official-translation",
+      "name": "hero-real",
+      "format": "hero",
+      "width": 1600,
+      "height": 1200,
+      "sources": [
+        "degree",
+        "marriage-cover",
+        "id-front"
+      ],
+      "background": "official-translation",
+      "path": "/images/doc-landings/official-translation/hero-real.webp"
+    },
+    {
+      "folder": "official-translation",
+      "name": "sealed-translation-real",
+      "format": "inline",
+      "width": 1600,
+      "height": 900,
+      "sources": [
+        "degree",
+        "birth-green"
+      ],
+      "background": "riznomarat",
+      "path": "/images/doc-landings/official-translation/sealed-translation-real.webp"
+    },
+    {
+      "folder": "madarek-tahsili",
+      "name": "hero-real",
+      "format": "hero",
+      "width": 1600,
+      "height": 1200,
+      "sources": [
+        "degree",
+        "diploma"
+      ],
+      "background": "madarek-tahsili",
+      "path": "/images/doc-landings/madarek-tahsili/hero-real.webp"
+    },
+    {
+      "folder": "madarek-tahsili",
+      "name": "document-types-real",
+      "format": "inline",
+      "width": 1600,
+      "height": 900,
+      "sources": [
+        "degree",
+        "diploma",
+        "pre-university",
+        "transcript"
+      ],
+      "background": "sanad-ezdevaj",
+      "path": "/images/doc-landings/madarek-tahsili/document-types-real.webp"
+    },
+    {
+      "folder": "madarek-tahsili",
+      "name": "provisional-certificate-real",
+      "format": "portrait",
+      "width": 1200,
+      "height": 1600,
+      "sources": [
+        "provisional"
+      ],
+      "background": "sanad-ezdevaj",
+      "path": "/images/doc-landings/madarek-tahsili/provisional-certificate-real.webp"
+    },
+    {
+      "folder": "madarek-tahsili",
+      "name": "azad-degree-real",
+      "format": "portrait",
+      "width": 1200,
+      "height": 1600,
+      "sources": [
+        "provisional"
+      ],
+      "background": "gavahi-eshteghal",
+      "path": "/images/doc-landings/madarek-tahsili/azad-degree-real.webp"
+    },
+    {
+      "folder": "madarek-tahsili",
+      "name": "prerequisites-real",
+      "format": "inline",
+      "width": 1600,
+      "height": 900,
+      "sources": [
+        "degree",
+        "provisional"
+      ],
+      "background": "gavahi-eshteghal",
+      "path": "/images/doc-landings/madarek-tahsili/prerequisites-real.webp"
+    },
+    {
+      "folder": "madarek-tahsili",
+      "name": "english-translation-real",
+      "format": "inline",
+      "width": 1600,
+      "height": 900,
+      "sources": [
+        "degree",
+        "diploma"
+      ],
+      "background": "madarek-tahsili",
+      "path": "/images/doc-landings/madarek-tahsili/english-translation-real.webp"
+    },
+    {
+      "folder": "madarek-tahsili",
+      "name": "legalization-real",
+      "format": "inline",
+      "width": 1600,
+      "height": 900,
+      "sources": [
+        "degree"
+      ],
+      "background": "sanad-ezdevaj",
+      "path": "/images/doc-landings/madarek-tahsili/legalization-real.webp"
+    },
+    {
+      "folder": "madarek-tahsili",
+      "name": "online-order-real",
+      "format": "inline",
+      "width": 1600,
+      "height": 900,
+      "sources": [
+        "diploma"
+      ],
+      "background": "gavahi-eshteghal",
+      "path": "/images/doc-landings/madarek-tahsili/online-order-real.webp"
+    },
+    {
+      "folder": "daneshnameh",
+      "name": "hero-real",
+      "format": "hero",
+      "width": 1600,
+      "height": 1200,
+      "sources": [
+        "degree"
+      ],
+      "background": "daneshnameh",
+      "path": "/images/doc-landings/daneshnameh/hero-real.webp"
+    },
+    {
+      "folder": "daneshnameh",
+      "name": "bachelor-degree-real",
+      "format": "inline",
+      "width": 1600,
+      "height": 900,
+      "sources": [
+        "degree"
+      ],
+      "background": "kart-melli",
+      "path": "/images/doc-landings/daneshnameh/bachelor-degree-real.webp"
+    },
+    {
+      "folder": "daneshnameh",
+      "name": "requirements-real",
+      "format": "inline",
+      "width": 1600,
+      "height": 900,
+      "sources": [
+        "degree",
+        "id-front"
+      ],
+      "background": "kart-melli",
+      "path": "/images/doc-landings/daneshnameh/requirements-real.webp"
+    },
+    {
+      "folder": "daneshnameh",
+      "name": "name-check-real",
+      "format": "inline",
+      "width": 1600,
+      "height": 900,
+      "sources": [
+        "degree"
+      ],
+      "background": "adam-sooe-pishine",
+      "path": "/images/doc-landings/daneshnameh/name-check-real.webp"
+    },
+    {
+      "folder": "daneshnameh",
+      "name": "legalization-real",
+      "format": "inline",
+      "width": 1600,
+      "height": 900,
+      "sources": [
+        "degree"
+      ],
+      "background": "daneshnameh",
+      "path": "/images/doc-landings/daneshnameh/legalization-real.webp"
+    },
+    {
+      "folder": "riznomarat",
+      "name": "hero-real",
+      "format": "hero",
+      "width": 1600,
+      "height": 1200,
+      "sources": [
+        "degree",
+        "provisional"
+      ],
+      "background": "riznomarat",
+      "path": "/images/doc-landings/riznomarat/hero-real.webp"
+    },
+    {
+      "folder": "riznomarat",
+      "name": "apply-real",
+      "format": "inline",
+      "width": 1600,
+      "height": 900,
+      "sources": [
+        "transcript"
+      ],
+      "background": "shenasnameh",
+      "path": "/images/doc-landings/riznomarat/apply-real.webp"
+    },
+    {
+      "folder": "riznomarat",
+      "name": "requirements-real",
+      "format": "inline",
+      "width": 1600,
+      "height": 900,
+      "sources": [
+        "degree",
+        "transcript"
+      ],
+      "background": "shenasnameh",
+      "path": "/images/doc-landings/riznomarat/requirements-real.webp"
+    },
+    {
+      "folder": "riznomarat",
+      "name": "page-count-real",
+      "format": "inline",
+      "width": 1600,
+      "height": 900,
+      "sources": [
+        "transcript"
+      ],
+      "background": "official-translation",
+      "path": "/images/doc-landings/riznomarat/page-count-real.webp"
+    },
+    {
+      "folder": "riznomarat",
+      "name": "delivery-real",
+      "format": "inline",
+      "width": 1600,
+      "height": 900,
+      "sources": [
+        "degree"
+      ],
+      "background": "riznomarat",
+      "path": "/images/doc-landings/riznomarat/delivery-real.webp"
+    },
+    {
+      "folder": "sanad-ezdevaj",
+      "name": "hero-real",
+      "format": "hero",
+      "width": 1600,
+      "height": 1200,
+      "sources": [
+        "marriage-cover",
+        "marriage-page"
+      ],
+      "background": "sanad-ezdevaj",
+      "path": "/images/doc-landings/sanad-ezdevaj/hero-real.webp"
+    },
+    {
+      "folder": "sanad-ezdevaj",
+      "name": "pages-real",
+      "format": "portrait",
+      "width": 1200,
+      "height": 1600,
+      "sources": [
+        "marriage-book"
+      ],
+      "background": "gavahi-eshteghal",
+      "path": "/images/doc-landings/sanad-ezdevaj/pages-real.webp"
+    },
+    {
+      "folder": "sanad-ezdevaj",
+      "name": "requirements-real",
+      "format": "inline",
+      "width": 1600,
+      "height": 900,
+      "sources": [
+        "marriage-page",
+        "birth-green"
+      ],
+      "background": "madarek-tahsili",
+      "path": "/images/doc-landings/sanad-ezdevaj/requirements-real.webp"
+    },
+    {
+      "folder": "kart-melli",
+      "name": "hero-real",
+      "format": "hero",
+      "width": 1600,
+      "height": 1200,
+      "sources": [
+        "id-front",
+        "id-back"
+      ],
+      "background": "kart-melli",
+      "path": "/images/doc-landings/kart-melli/hero-real.webp"
+    },
+    {
+      "folder": "kart-melli",
+      "name": "visa-documents-real",
+      "format": "inline",
+      "width": 1600,
+      "height": 900,
+      "sources": [
+        "birth-green",
+        "id-front"
+      ],
+      "background": "adam-sooe-pishine",
+      "path": "/images/doc-landings/kart-melli/visa-documents-real.webp"
+    },
+    {
+      "folder": "kart-melli",
+      "name": "card-types-real",
+      "format": "inline",
+      "width": 1600,
+      "height": 900,
+      "sources": [
+        "id-front",
+        "id-back"
+      ],
+      "background": "daneshnameh",
+      "path": "/images/doc-landings/kart-melli/card-types-real.webp"
+    },
+    {
+      "folder": "shenasnameh",
+      "name": "hero-real",
+      "format": "hero",
+      "width": 1600,
+      "height": 1200,
+      "sources": [
+        "birth-red",
+        "birth-green"
+      ],
+      "background": "shenasnameh",
+      "path": "/images/doc-landings/shenasnameh/hero-real.webp"
+    },
+    {
+      "folder": "shenasnameh",
+      "name": "pages-real",
+      "format": "portrait",
+      "width": 1200,
+      "height": 1600,
+      "sources": [
+        "birth-pages"
+      ],
+      "background": "official-translation",
+      "path": "/images/doc-landings/shenasnameh/pages-real.webp"
+    },
+    {
+      "folder": "shenasnameh",
+      "name": "old-and-new-real",
+      "format": "inline",
+      "width": 1600,
+      "height": 900,
+      "sources": [
+        "birth-red",
+        "birth-green"
+      ],
+      "background": "riznomarat",
+      "path": "/images/doc-landings/shenasnameh/old-and-new-real.webp"
+    },
+    {
+      "folder": "gavahi-eshteghal",
+      "name": "hero-real",
+      "format": "hero",
+      "width": 1600,
+      "height": 1200,
+      "sources": [
+        "work"
+      ],
+      "background": "gavahi-eshteghal",
+      "path": "/images/doc-landings/gavahi-eshteghal/hero-real.webp"
+    },
+    {
+      "folder": "gavahi-eshteghal",
+      "name": "letter-checklist-real",
+      "format": "portrait",
+      "width": 1200,
+      "height": 1600,
+      "sources": [
+        "work"
+      ],
+      "background": "madarek-tahsili",
+      "path": "/images/doc-landings/gavahi-eshteghal/letter-checklist-real.webp"
+    },
+    {
+      "folder": "gavahi-eshteghal",
+      "name": "visa-real",
+      "format": "inline",
+      "width": 1600,
+      "height": 900,
+      "sources": [
+        "work"
+      ],
+      "background": "sanad-ezdevaj",
+      "path": "/images/doc-landings/gavahi-eshteghal/visa-real.webp"
+    },
+    {
+      "folder": "adam-sooe-pishine",
+      "name": "hero-real",
+      "format": "hero",
+      "width": 1600,
+      "height": 1200,
+      "sources": [
+        "police"
+      ],
+      "background": "adam-sooe-pishine",
+      "path": "/images/doc-landings/adam-sooe-pishine/hero-real.webp"
+    },
+    {
+      "folder": "adam-sooe-pishine",
+      "name": "request-online-real",
+      "format": "inline",
+      "width": 1600,
+      "height": 900,
+      "sources": [
+        "police"
+      ],
+      "background": "daneshnameh",
+      "path": "/images/doc-landings/adam-sooe-pishine/request-online-real.webp"
+    },
+    {
+      "folder": "adam-sooe-pishine",
+      "name": "validity-real",
+      "format": "inline",
+      "width": 1600,
+      "height": 900,
+      "sources": [
+        "police"
+      ],
+      "background": "kart-melli",
+      "path": "/images/doc-landings/adam-sooe-pishine/validity-real.webp"
+    }
+  ],
+  "source_verification": [
+    {
+      "source_key": "degree",
+      "sha256": "b8870ffd2ed39a4ffd84dcd1328af0e41da90497c4b98e0e988d6ec2f8009013",
+      "unchanged_outside_blur": true
+    },
+    {
+      "source_key": "associate",
+      "sha256": "421848bdf5d13e91e0e480d5293af55164c49498422fe7ff8ab538978e250f1c",
+      "unchanged_outside_blur": true
+    },
+    {
+      "source_key": "provisional",
+      "sha256": "febdfc311b3c77377cd0ebd90baf8c18d6b879a3654e9995440998cc768e66f4",
+      "unchanged_outside_blur": true
+    },
+    {
+      "source_key": "transcript",
+      "sha256": "08b8f6a1835d36ae5d2a79fd18e4572ef7dd35d766fecef57828716814d734b5",
+      "unchanged_outside_blur": true
+    },
+    {
+      "source_key": "id-front",
+      "sha256": "35e5e35ab18e47c019b51113ef0ae8506bb68974de548f1f445ce27ced68fbc0",
+      "unchanged_outside_blur": true
+    },
+    {
+      "source_key": "id-back",
+      "sha256": "7727cfa3d20a369c92be0769817d6b14a72b8da4ebde9e8119f1eab3c80e7f58",
+      "unchanged_outside_blur": true
+    },
+    {
+      "source_key": "birth-pages",
+      "sha256": "73330440960414499ad05d4fdc43f6b8ff86d4ef729bd9db8f7e33f8a0cf6fa0",
+      "unchanged_outside_blur": true
+    },
+    {
+      "source_key": "birth-identity",
+      "sha256": "04948f262d7392b154a061bf005c56e47c4131c4b53834060a878abf81113df4",
+      "unchanged_outside_blur": true
+    },
+    {
+      "source_key": "birth-green",
+      "sha256": "fa6cbaef594f45fe7711e6eb00a8b391be9f0b3de98e6cf4c035e7983a617b06",
+      "unchanged_outside_blur": true
+    },
+    {
+      "source_key": "birth-red",
+      "sha256": "9708abb242ad427502d3c1da2e66cfd5e26dd7b18ad8a857ec1f43c7a612e489",
+      "unchanged_outside_blur": true
+    },
+    {
+      "source_key": "marriage-cover",
+      "sha256": "4fe91c886d7ed37bf4db8065b2357a260dcfc90e21e5ca84a86c6478aab14c23",
+      "unchanged_outside_blur": true
+    },
+    {
+      "source_key": "marriage-page",
+      "sha256": "d174f14f5cafc9940bdb64ac9dee45a9f282377a6a2fe8b2c67d710c2e53b873",
+      "unchanged_outside_blur": true
+    },
+    {
+      "source_key": "marriage-book",
+      "sha256": "25a69e7bf06fe2d00304661d5548cc930a9db020befbfffec9c0a8cb242fb7a5",
+      "unchanged_outside_blur": true
+    },
+    {
+      "source_key": "work",
+      "sha256": "e74faecfade1c8dd354864467385df6b6711f9e683202b0fdf31e71c7599d9be",
+      "unchanged_outside_blur": true
+    },
+    {
+      "source_key": "police",
+      "sha256": "a240bdbb923d4d5d567c0f47de06b60d4184a5c427e722038a4c13c080e27857",
+      "unchanged_outside_blur": true
+    },
+    {
+      "source_key": "diploma",
+      "sha256": "7421f398184034dfbd448460fb9494aad5253b8564feba75d7cccbba3fef131f",
+      "unchanged_outside_blur": true
+    },
+    {
+      "source_key": "pre-university",
+      "sha256": "cf5a3627d258fa65a263706743fba9ed79f9eef7d0d7016838b32a236427dbe1",
+      "unchanged_outside_blur": true
+    }
+  ],
+  "unsupported_images": "Synthetic English translations, translator-stamp closeups and invented supporting documents are disabled until authentic references are available."
+}
